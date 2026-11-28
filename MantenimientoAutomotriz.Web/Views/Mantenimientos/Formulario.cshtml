@@ -1,0 +1,76 @@
+@using MantenimientoAutomotriz.Web.Models
+@model MantenimientoFormularioViewModel
+
+@{
+    // El mismo formulario sirve para Crear (Id = 0) y para Editar (Id > 0).
+    bool esEdicion = Model.Id > 0;
+    ViewData["Title"] = esEdicion ? "Editar mantenimiento" : "Registrar mantenimiento";
+}
+
+<h2 class="mb-3">@ViewData["Title"]</h2>
+
+<div class="taller-card">
+
+    @* Aquí se muestran los errores de validación del servidor (de Negocio o de formato) *@
+    <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+    @* novalidate: se desactiva la validación del navegador para que las reglas se apliquen en el SERVIDOR *@
+    <form asp-action="@(esEdicion ? "Editar" : "Crear")" asp-route-id="@(esEdicion ? (int?)Model.Id : null)" method="post" novalidate>
+
+        <div class="row g-3">
+
+            @* Combobox de vehículos: se llena desde la BD, muestra la placa y guarda el IdVehiculo *@
+            <div class="col-md-6">
+                <label asp-for="IdVehiculo" class="form-label">Vehículo (placa)</label>
+                <select asp-for="IdVehiculo" asp-items="Model.Vehiculos" class="form-select">
+                    <option value="">-- Seleccione un vehículo --</option>
+                </select>
+            </div>
+
+            @* Combobox de tipos: se llena desde la BD, muestra el nombre y guarda el IdTipoMantenimiento *@
+            <div class="col-md-6">
+                <label asp-for="IdTipoMantenimiento" class="form-label">Tipo de mantenimiento</label>
+                <select asp-for="IdTipoMantenimiento" asp-items="Model.Tipos" class="form-select">
+                    <option value="">-- Seleccione un tipo --</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Fecha" class="form-label">Fecha</label>
+                <input asp-for="Fecha" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Hora" class="form-label">Hora</label>
+                <input asp-for="Hora" type="time" class="form-control" value="@(Model.Hora?.ToString(@"hh\:mm"))" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Kilometraje" class="form-label">Kilometraje</label>
+                <input asp-for="Kilometraje" type="number" class="form-control" />
+            </div>
+
+            @* Estado con radio buttons (los estados vienen del servicio) *@
+            <div class="col-12">
+                <label class="form-label d-block">Estado</label>
+                @foreach (var estado in Model.Estados)
+                {
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="Estado" id="estado-@estado" value="@estado" checked="@(Model.Estado == estado)" />
+                        <label class="form-check-label" for="estado-@estado">@estado</label>
+                    </div>
+                }
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Observaciones" class="form-label">Observaciones (máximo 300 caracteres)</label>
+                <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-taller">@(esEdicion ? "Guardar cambios" : "Registrar")</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>

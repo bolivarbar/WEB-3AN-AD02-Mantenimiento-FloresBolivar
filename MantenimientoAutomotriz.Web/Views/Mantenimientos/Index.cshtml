@@ -1,0 +1,107 @@
+@using MantenimientoAutomotriz.Datos.Models
+@model List<Mantenimiento>
+
+@{
+    ViewData["Title"] = "Listado de mantenimientos";
+    // Estados para el menú de cambio de estado (vienen del controlador, que los lee del servicio).
+    var estados = ViewBag.Estados as List<string> ?? new List<string>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Mantenimientos registrados</h2>
+    <a asp-action="Crear" class="btn btn-taller">+ Registrar mantenimiento</a>
+</div>
+
+<div class="taller-card">
+    @if (Model.Count == 0)
+    {
+        <p class="text-center text-muted mb-0">Todavía no hay mantenimientos registrados.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle tabla-taller">
+                <thead>
+                    <tr>
+                        <th>Placa</th>
+                        <th>Tipo de mantenimiento</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Kilometraje</th>
+                        <th>Estado</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            @* Placa y tipo vienen del JOIN: se muestran nombres, no identificadores *@
+                            <td>@m.Placa</td>
+                            <td>@m.TipoNombre</td>
+                            <td>@m.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@m.Hora.ToString(@"hh\:mm")</td>
+                            <td>@m.Kilometraje.ToString("N0")</td>
+                            <td><span class="badge text-bg-secondary">@m.Estado</span></td>
+                            <td>@m.Observaciones</td>
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+
+                                    @* Editar *@
+                                    <a asp-action="Editar" asp-route-id="@m.Id" class="btn btn-sm btn-outline-dark">Editar</a>
+
+                                    @* Cambiar estado: menú con los estados permitidos *@
+                                    <form asp-action="CambiarEstado" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <select name="estado" class="form-select form-select-sm">
+                                            @foreach (var estado in estados)
+                                            {
+                                                <option value="@estado" selected="@(estado == m.Estado)">@estado</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Cambiar</button>
+                                    </form>
+
+                                    @* Eliminar: el JavaScript de abajo pide confirmación antes de enviar *@
+                                    <form asp-action="Eliminar" method="post" class="form-eliminar" data-placa="@m.Placa">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // JavaScript solo para la interacción visual: confirmar antes de eliminar.
+        // Los datos NO se guardan aquí; el borrado real lo hace el servidor.
+        document.querySelectorAll('.form-eliminar').forEach(function (formulario) {
+            formulario.addEventListener('submit', function (evento) {
+                // Se detiene el envío hasta que el usuario confirme.
+                evento.preventDefault();
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¿Eliminar mantenimiento?',
+                    text: 'Se eliminará el mantenimiento del vehículo ' + formulario.dataset.placa + '. Esta acción no se puede deshacer.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#d33'
+                }).then(function (respuesta) {
+                    if (respuesta.isConfirmed) {
+                        // Si confirma, se envía el formulario normalmente.
+                        formulario.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
