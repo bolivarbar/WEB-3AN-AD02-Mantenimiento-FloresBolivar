@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MantenimientoAutomotriz.Datos/MantenimientoAutomotriz.Datos.csproj" />
+  <Project Path="MantenimientoAutomotriz.Negocio/MantenimientoAutomotriz.Negocio.csproj" />
+  <Project Path="MantenimientoAutomotriz.Web/MantenimientoAutomotriz.Web.csproj" />
+</Solution>
