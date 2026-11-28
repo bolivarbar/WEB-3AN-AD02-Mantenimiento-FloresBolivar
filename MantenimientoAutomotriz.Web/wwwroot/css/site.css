@@ -69,3 +69,8 @@ body {
     background-color: var(--taller-oscuro);
     color: #ffffff;
 }
+
+/* Oculta el cuadro de errores cuando no hay errores que mostrar */
+.validation-summary-valid {
+    display: none;
+}

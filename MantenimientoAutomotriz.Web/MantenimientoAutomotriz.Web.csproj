@@ -4,6 +4,10 @@
     <ProjectReference Include="..\MantenimientoAutomotriz.Negocio\MantenimientoAutomotriz.Negocio.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Views\Mantenimientos\" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
